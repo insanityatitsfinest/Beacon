@@ -64,14 +64,21 @@ object Sharing {
         if (Prefs(ctx).sharing) start(ctx)
     }
 
-    fun joinGroup(ctx: Context, secret: String, server: String) {
+    /**
+     * [token] null means the invite didn't include one: keep the current token if it's for
+     * the same server (older invite codes), otherwise use none.
+     */
+    fun joinGroup(ctx: Context, secret: String, server: String, token: String?) {
         val prefs = Prefs(ctx)
         val oldSecret = prefs.groupSecret
         if (oldSecret != null && oldSecret != secret && prefs.sharing) {
             sendStopAsync(prefs, oldSecret)
         }
+        val newServer = server.trim().trimEnd('/')
+        val newToken = token ?: if (newServer == prefs.server) prefs.token else ""
         prefs.groupSecret = secret
-        prefs.server = server
+        prefs.server = newServer
+        prefs.token = newToken
         prefs.lastServerTime = 0L
         BeaconState.clear(ctx)
         if (prefs.sharing) start(ctx) // sends to the new group right away

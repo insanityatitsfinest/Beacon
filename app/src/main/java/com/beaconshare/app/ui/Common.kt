@@ -167,7 +167,7 @@ fun shareInvite(ctx: Context) {
     val secret = prefs.groupSecret ?: return
     val send = Intent(Intent.ACTION_SEND)
         .setType("text/plain")
-        .putExtra(Intent.EXTRA_TEXT, Group.inviteText(secret, prefs.server))
+        .putExtra(Intent.EXTRA_TEXT, Group.inviteText(secret, prefs.server, prefs.token))
     Perms.launch(ctx, Intent.createChooser(send, "Invite to Beacon"))
 }
 

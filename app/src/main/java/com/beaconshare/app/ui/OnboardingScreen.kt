@@ -81,7 +81,8 @@ fun OnboardingScreen(onJoined: () -> Unit) {
             Button(
                 onClick = {
                     prefs.name = name
-                    Sharing.joinGroup(ctx, Group.newSecret(), Prefs.DEFAULT_SERVER)
+                    // Keeps your own server/token if you'd set one up before leaving a group.
+                    Sharing.joinGroup(ctx, Group.newSecret(), prefs.server, prefs.token)
                     onJoined()
                 },
                 enabled = name.isNotBlank(),
@@ -113,7 +114,7 @@ fun OnboardingScreen(onJoined: () -> Unit) {
                     onClick = {
                         val inv = invite ?: return@Button
                         prefs.name = name
-                        Sharing.joinGroup(ctx, inv.secret, inv.server ?: Prefs.DEFAULT_SERVER)
+                        Sharing.joinGroup(ctx, inv.secret, inv.server ?: Prefs.DEFAULT_SERVER, inv.token)
                         onJoined()
                     },
                     enabled = name.isNotBlank() && invite != null,

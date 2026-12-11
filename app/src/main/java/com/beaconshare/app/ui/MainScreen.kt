@@ -302,7 +302,7 @@ fun MainScreen(onOpenSettings: () -> Unit) {
                 text = { Text("This invite is for a different group. Joining it means leaving your current one.") },
                 confirmButton = {
                     TextButton(onClick = {
-                        Sharing.joinGroup(ctx, invite.secret, invite.server ?: Prefs.DEFAULT_SERVER)
+                        Sharing.joinGroup(ctx, invite.secret, invite.server ?: Prefs.DEFAULT_SERVER, invite.token)
                         BeaconState.pendingInvite.value = null
                         fitTick++
                     }) { Text("Join") }

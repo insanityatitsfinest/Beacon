@@ -172,12 +172,12 @@ fun SettingsScreen(onBack: () -> Unit, onLeftGroup: () -> Unit) {
                 Button(onClick = { shareInvite(ctx) }) { Text("Invite someone") }
                 OutlinedButton(onClick = {
                     val secret = prefs.groupSecret ?: return@OutlinedButton
-                    clipboard.setText(AnnotatedString(Group.shareCode(secret, prefs.server)))
+                    clipboard.setText(AnnotatedString(Group.shareCode(secret, prefs.server, prefs.token)))
                     toast(ctx, "Invite code copied")
                 }) { Text("Copy code") }
             }
             Text(
-                "Anyone with the invite code can see the group, so only send it to people you trust.",
+                "Anyone with the invite code can see the group (and use your server's access token, if you set one), so only send it to people you trust.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -189,7 +189,7 @@ fun SettingsScreen(onBack: () -> Unit, onLeftGroup: () -> Unit) {
             SectionTitle("Relay server")
             Text(
                 "Beacon passes encrypted locations through an ntfy server. ntfy.sh is free and needs no account, " +
-                    "or you can run your own. Everyone in the group must use the same server; invite codes include it.",
+                    "or you can run your own. Everyone in the group must use the same server; invite codes include it and the token.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

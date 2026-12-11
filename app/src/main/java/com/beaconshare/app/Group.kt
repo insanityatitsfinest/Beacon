@@ -15,9 +15,10 @@ import javax.crypto.spec.SecretKeySpec
  */
 object Group {
     private val rng = SecureRandom()
-    private val CODE = Regex("""BCN1\.([A-Za-z0-9_-]{43})(?:\.([A-Za-z0-9_-]{4,}))?""")
+    // BCN1.<secret>[.<server>[.<token>]]  (server and token are base64url)
+    private val CODE = Regex("""BCN1\.([A-Za-z0-9_-]{43})(?:\.([A-Za-z0-9_-]{4,}))?(?:\.([A-Za-z0-9_-]{4,}))?""")
 
-    data class Invite(val secret: String, val server: String?)
+    data class Invite(val secret: String, val server: String?, val token: String?)
 
     fun newSecret(): String = b64url(ByteArray(32).also { rng.nextBytes(it) })
 
@@ -57,16 +58,21 @@ object Group {
         null
     }
 
-    fun shareCode(secret: String, server: String): String {
+    /** The invite carries the server and its access token, so joiners only paste one thing. */
+    fun shareCode(secret: String, server: String, token: String): String {
         val s = server.trim().trimEnd('/')
-        return if (s == Prefs.DEFAULT_SERVER) "BCN1.$secret"
-        else "BCN1.$secret.${b64url(s.toByteArray())}"
+        val t = token.trim()
+        return when {
+            t.isNotEmpty() -> "BCN1.$secret.${b64url(s.toByteArray())}.${b64url(t.toByteArray())}"
+            s != Prefs.DEFAULT_SERVER -> "BCN1.$secret.${b64url(s.toByteArray())}"
+            else -> "BCN1.$secret"
+        }
     }
 
-    fun inviteText(secret: String, server: String): String =
+    fun inviteText(secret: String, server: String, token: String): String =
         "Join my Beacon location group 📍\n\n" +
             "Install Beacon, tap \"Join group\" and paste this code:\n\n" +
-            shareCode(secret, server)
+            shareCode(secret, server, token)
 
     /** Finds a Beacon code anywhere in pasted text (e.g. a whole forwarded message). */
     fun parse(text: String): Invite? {
@@ -74,11 +80,14 @@ object Group {
         val secret = m.groupValues[1]
         val bytes = try { unb64url(secret) } catch (e: Exception) { return null }
         if (bytes.size != 32) return null
-        val server = m.groupValues[2].takeIf { it.isNotEmpty() }
-            ?.let { s -> try { String(unb64url(s)) } catch (e: Exception) { null } }
+        val server = decodePart(m.groupValues[2])
             ?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
-        return Invite(secret, server)
+        val token = if (server != null) decodePart(m.groupValues[3])?.trim()?.takeIf { it.isNotEmpty() } else null
+        return Invite(secret, server, token)
     }
+
+    private fun decodePart(s: String): String? =
+        if (s.isEmpty()) null else try { String(unb64url(s), Charsets.UTF_8) } catch (e: Exception) { null }
 
     private fun sha256(b: ByteArray): ByteArray = MessageDigest.getInstance("SHA-256").digest(b)
     private fun b64url(b: ByteArray): String = Base64.getUrlEncoder().withoutPadding().encodeToString(b)
