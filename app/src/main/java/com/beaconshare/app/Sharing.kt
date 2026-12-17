@@ -84,6 +84,18 @@ object Sharing {
         if (prefs.sharing) start(ctx) // sends to the new group right away
     }
 
+    /** Same group, different relay (e.g. moved to your own server). Keeps everyone on the map. */
+    fun updateServer(ctx: Context, server: String, token: String?) {
+        val prefs = Prefs(ctx)
+        val newServer = server.trim().trimEnd('/')
+        val newToken = token ?: if (newServer == prefs.server) prefs.token else ""
+        prefs.server = newServer
+        prefs.token = newToken
+        prefs.lastServerTime = 0L
+        BeaconState.syncError.value = null
+        restartIfRunning(ctx)
+    }
+
     fun leaveGroup(ctx: Context) {
         val prefs = Prefs(ctx)
         if (prefs.sharing) stop(ctx)

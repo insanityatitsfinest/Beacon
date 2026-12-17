@@ -58,7 +58,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.beaconshare.app.BeaconState
 import com.beaconshare.app.Format
-import com.beaconshare.app.Group
 import com.beaconshare.app.Member
 import com.beaconshare.app.Perms
 import com.beaconshare.app.Prefs
@@ -77,7 +76,6 @@ fun MainScreen(onOpenSettings: () -> Unit) {
     val membersMap by BeaconState.members.collectAsStateWithLifecycle()
     val status by BeaconState.status.collectAsStateWithLifecycle()
     val syncError by BeaconState.syncError.collectAsStateWithLifecycle()
-    val pending by BeaconState.pendingInvite.collectAsStateWithLifecycle()
     val resumeTick = rememberResumeTick()
 
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -287,31 +285,6 @@ fun MainScreen(onOpenSettings: () -> Unit) {
                 TextButton(onClick = { removeTarget = null }) { Text("Cancel") }
             },
         )
-    }
-
-    // An invite for a different group was shared into the app.
-    val pendingText = pending
-    if (pendingText != null) {
-        val invite = remember(pendingText) { Group.parse(pendingText) }
-        if (invite == null || invite.secret == prefs.groupSecret) {
-            LaunchedEffect(pendingText) { BeaconState.pendingInvite.value = null }
-        } else {
-            AlertDialog(
-                onDismissRequest = { BeaconState.pendingInvite.value = null },
-                title = { Text("Switch groups?") },
-                text = { Text("This invite is for a different group. Joining it means leaving your current one.") },
-                confirmButton = {
-                    TextButton(onClick = {
-                        Sharing.joinGroup(ctx, invite.secret, invite.server ?: Prefs.DEFAULT_SERVER, invite.token)
-                        BeaconState.pendingInvite.value = null
-                        fitTick++
-                    }) { Text("Join") }
-                },
-                dismissButton = {
-                    TextButton(onClick = { BeaconState.pendingInvite.value = null }) { Text("Cancel") }
-                },
-            )
-        }
     }
 }
 

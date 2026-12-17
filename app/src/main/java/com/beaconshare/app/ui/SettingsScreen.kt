@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.beaconshare.app.BeaconState
 import com.beaconshare.app.Format
 import com.beaconshare.app.Group
 import com.beaconshare.app.Perms
@@ -176,6 +177,16 @@ fun SettingsScreen(onBack: () -> Unit, onLeftGroup: () -> Unit) {
                     toast(ctx, "Invite code copied")
                 }) { Text("Copy code") }
             }
+            OutlinedButton(onClick = {
+                val copied = clipboard.getText()?.text
+                if (copied.isNullOrBlank()) toast(ctx, "Copy an invite message first, then tap this again")
+                else BeaconState.pendingInvite.value = copied
+            }) { Text("Paste an invite") }
+            Text(
+                "Got a new invite (another group, or your group on a new relay)? Copy it, then tap Paste an invite.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Text(
                 "Anyone with the invite code can see the group (and use your server's access token, if you set one), so only send it to people you trust.",
                 style = MaterialTheme.typography.bodySmall,

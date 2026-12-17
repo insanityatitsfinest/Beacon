@@ -73,8 +73,11 @@ fun MemberMap(
     }
 
     var fitted by remember { mutableStateOf(false) }
+    // Zoom to everyone the first time people appear (again after switching groups).
     LaunchedEffect(members.isNotEmpty()) {
-        if (!fitted && members.isNotEmpty()) {
+        if (members.isEmpty()) {
+            fitted = false
+        } else if (!fitted) {
             awaitLayout(mapView)
             fit(mapView, members)
             fitted = true

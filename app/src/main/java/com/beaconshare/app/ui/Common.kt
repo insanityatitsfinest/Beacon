@@ -77,6 +77,8 @@ fun BeaconRoot() {
         }
         else -> MainScreen(onOpenSettings = { screen = "settings" })
     }
+    // Invites shared from Messages or pasted in Settings, on any screen
+    if (inGroup) PendingInviteDialog()
 }
 
 /** Increments every time the app comes back to the foreground (e.g. from a settings page). */
