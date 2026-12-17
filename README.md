@@ -41,9 +41,12 @@ When you turn sharing on, Beacon walks you through this, and **Settings › Back
 
 Messages are cached on ntfy.sh for 12 hours, so opening the app shows everyone's last position from that window; Beacon also keeps the last known position of each person on the phone.
 
-### Self-hosting the relay
+### Your own relay
 
-Run your own [ntfy server](https://docs.ntfy.sh/install/), then set it in **Settings › Relay server** (and an access token if you've locked it down). Invite codes created after that include the server address, so new members join the right place.
+- **Cloudflare Worker (recommended):** `relay/` is an always-on, ntfy-compatible relay for the Workers Free plan. See [relay/README.md](relay/README.md).
+- **ntfy server:** run your own [ntfy server](https://docs.ntfy.sh/install/) on an always-on machine.
+
+Either way, set it in **Settings › Relay server** with its access token. Invite codes created after that include the server and token, so new members join the right place with one paste.
 
 ## Build
 

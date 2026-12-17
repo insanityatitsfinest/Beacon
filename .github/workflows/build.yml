@@ -3,6 +3,10 @@ name: Build APK
 on:
   push:
     branches-ignore: [apk]
+    # Relay or docs-only changes don't need a new APK.
+    paths-ignore:
+      - 'relay/**'
+      - '**.md'
   workflow_dispatch:
 
 permissions:

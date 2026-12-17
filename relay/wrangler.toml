@@ -1,0 +1,14 @@
+name = "beacon-relay"
+main = "src/worker.js"
+compatibility_date = "2025-11-01"
+
+[[durable_objects.bindings]]
+name = "TOPICS"
+class_name = "Topic"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Topic"]
+
+# The access token is a secret, not stored here:
+#   npx wrangler secret put RELAY_TOKEN
