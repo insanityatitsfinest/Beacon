@@ -1,8 +1,11 @@
 name: Build APK
 
 on:
+  # Only main publishes releases. Pull requests (like Dependabot's) are built to check them,
+  # but never published.
+  pull_request:
   push:
-    branches-ignore: [apk]
+    branches: [main]
     # Relay or docs-only changes don't need a new APK.
     paths-ignore:
       - 'relay/**'
@@ -51,7 +54,7 @@ jobs:
 
       # Puts the APK (or the build log if it failed) on the "apk" branch.
       - name: Publish result to the apk branch
-        if: always()
+        if: always() && github.event_name != 'pull_request'
         shell: bash
         run: |
           mkdir -p out
@@ -74,7 +77,7 @@ jobs:
       # Every build becomes its own numbered release (v1.N), newest marked Latest.
       # Older versions stay on the Releases page so you can go back to one.
       - name: Publish release
-        if: success()
+        if: success() && github.event_name != 'pull_request'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
