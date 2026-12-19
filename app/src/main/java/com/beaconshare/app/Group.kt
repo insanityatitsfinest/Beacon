@@ -81,7 +81,7 @@ object Group {
         val bytes = try { unb64url(secret) } catch (e: Exception) { return null }
         if (bytes.size != 32) return null
         val server = decodePart(m.groupValues[2])
-            ?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
+            ?.takeIf { it.startsWith("https://") } // never send the access token over plain HTTP
         val token = if (server != null) decodePart(m.groupValues[3])?.trim()?.takeIf { it.isNotEmpty() } else null
         return Invite(secret, server, token)
     }

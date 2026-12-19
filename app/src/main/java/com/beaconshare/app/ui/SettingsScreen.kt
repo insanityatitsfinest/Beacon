@@ -72,7 +72,8 @@ fun SettingsScreen(onBack: () -> Unit, onLeftGroup: () -> Unit) {
     val serverDirty = remember(server, token, savedTick) {
         server.trim().trimEnd('/') != prefs.server || token.trim() != prefs.token
     }
-    val serverValid = server.trim().startsWith("https://") || server.trim().startsWith("http://")
+    // HTTPS only: the access token travels with every request.
+    val serverValid = server.trim().startsWith("https://")
 
     Scaffold(
         topBar = {

@@ -11,7 +11,7 @@ Private, end-to-end encrypted location sharing for Android that keeps working in
 
 1. Open the **Releases** page of this repo on your phone and download the newest `Beacon-1.N.apk`.
 2. Open it and allow installing from your browser if Android asks.
-3. New builds install over old ones (same signing key), so your group and settings are kept.
+3. New builds install over old ones (same private release key, kept in the repo's Actions secrets), so your group and settings are kept.
 
 ## Set up a group
 

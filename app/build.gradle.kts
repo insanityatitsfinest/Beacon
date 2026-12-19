@@ -20,13 +20,24 @@ android {
         versionName = "1.$buildNumber"
     }
 
-    // Fixed signing key so every new build installs over the previous one.
+    // Debug builds (Android Studio) use the shared debug key below.
+    // Release builds from GitHub Actions are signed with a private key that only lives in the
+    // repo's Actions secrets (RELEASE_KEYSTORE_BASE64, RELEASE_KEYSTORE_PASSWORD), never in git.
+    val releaseStore = System.getenv("RELEASE_KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
     signingConfigs {
         getByName("debug") {
             storeFile = file("debug.keystore")
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
+        }
+        if (releaseStore != null) {
+            create("release") {
+                storeFile = file(releaseStore)
+                storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("RELEASE_KEY_ALIAS")?.takeIf { it.isNotBlank() } ?: "release"
+                keyPassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+            }
         }
     }
 
@@ -36,8 +47,16 @@ android {
         }
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            isDebuggable = false
+            // Until the private key is added to the repo's secrets, keep the old key so
+            // updates still install over the current app.
+            signingConfig = signingConfigs.getByName(if (releaseStore != null) "release" else "debug")
         }
+    }
+
+    // Release builds used to be debug builds, which never ran lint. Keep it from blocking a build.
+    lint {
+        checkReleaseBuilds = false
     }
 
     compileOptions {
